@@ -22,6 +22,9 @@ if (NOT DEFINED USBLITER8_ENABLE_SHELL)
     )
 endif()
 
+if (NOT DEFINED T8020_TRAMPOLINE_PRESERVE)
+    set(T8020_TRAMPOLINE_PRESERVE 0)
+endif()
 pico_sdk_init()
 
 add_executable(usbliter8
@@ -40,6 +43,7 @@ target_compile_definitions(usbliter8 PRIVATE
     PICO_PRINTF_SUPPORT_EXPONENTIAL=0
     PICO_PRINTF_SUPPORT_FLOAT=0
     PICO_PRINTF_SUPPORT_PTRDIFF_T=0
+    T8020_TRAMPOLINE_PRESERVE=${T8020_TRAMPOLINE_PRESERVE}
 )
 
 pico_enable_stdio_uart(usbliter8 0)

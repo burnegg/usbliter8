@@ -8,9 +8,16 @@ fi
 
 mkdir -p build
 
-clang -arch arm64 start.S -Wl,-segalign,0x10 -Wl,-preload -nostdlib -Itargets/$TARGET -o build/shellcode_$TARGET.o
+OUTPUT_NAME=${OUTPUT_NAME:-shellcode_$TARGET}
 
-vmacho -f build/shellcode_$TARGET.o build/shellcode_$TARGET.bin
+EXTRA_CFLAGS=()
+if [[ "${TRAMPOLINE_PRESERVE:-0}" == "1" ]]; then
+    EXTRA_CFLAGS+=("-DTRAMPOLINE_PRESERVE=1")
+fi
 
-echo -n "const " > ../resources/shellcode_$TARGET.h
-xxd -i -n shellcode_$TARGET build/shellcode_$TARGET.bin >> ../resources/shellcode_$TARGET.h
+clang -arch arm64 "${EXTRA_CFLAGS[@]}" start.S -Wl,-segalign,0x10 -Wl,-preload -nostdlib -Itargets/$TARGET -o "build/$OUTPUT_NAME.o"
+
+vmacho -f "build/$OUTPUT_NAME.o" "build/$OUTPUT_NAME.bin"
+
+echo -n "const " > "../resources/$OUTPUT_NAME.h"
+xxd -i -n "$OUTPUT_NAME" "build/$OUTPUT_NAME.bin" >> "../resources/$OUTPUT_NAME.h"

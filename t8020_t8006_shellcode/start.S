@@ -1,5 +1,9 @@
 #include <offsets.h>
 
+#ifndef TRAMPOLINE_PRESERVE
+#define TRAMPOLINE_PRESERVE 0
+#endif
+
 .set handler_off,   0x3C00
 .set ret_tramp_off, 0x3F00
 
@@ -193,6 +197,23 @@ trampoline:
     mov x2, ROM_TRAMP_LEN
     ldr x8, _memcpy
     blr x8
+
+#if TRAMPOLINE_PRESERVE
+    // Keep the ROM trampoline handoff, but skip its SRAM clear loops and
+    // ROM-read-disable register write.  This preserves ROM callable state for
+    // next-stage wrappers that still call back into SecureROM.
+    ldr x0, _tramp_base
+    mov w2, #0x14000000
+    mov w1, #0x000c
+    orr w1, w1, w2
+    str w1, [x0, #0x00c]
+    mov w1, #0x000a
+    orr w1, w1, w2
+    str w1, [x0, #0x060]
+    mov w1, #0x0010
+    orr w1, w1, w2
+    str w1, [x0, #0x244]
+#endif
 
     // invalidate icache
     ic  iallu
